@@ -10,7 +10,7 @@ return [
     'db_pass' => 'PASSWORT',
 
     // Titel oben auf der Seite
-    'site_title' => 'Fotos',
+    'site_title' => 'Berlin Besties Forever',
 
     // Ordner für Originale und Vorschaubilder (muss außerhalb von public/ liegen)
     'storage_dir' => __DIR__ . '/storage',

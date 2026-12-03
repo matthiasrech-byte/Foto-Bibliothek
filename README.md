@@ -1,4 +1,6 @@
-# Fotobibliothek für Freunde
+# Berlin Besties Forever
+
+Fotobibliothek für Freunde.
 
 Private, schlichte Foto-Website für eine kleine Gruppe. Freunde laden Fotos vom Handy hoch, die Fotos werden nach Jahren (und darin nach Monaten) sortiert.
 
@@ -13,7 +15,7 @@ Private, schlichte Foto-Website für eine kleine Gruppe. Freunde laden Fotos vom
 
 ```
 app/        PHP-Logik (nicht öffentlich)
-public/     Web-Root: die Subdomain zeigt hierhin
+public/     Web-Root: die (Sub-)Domain zeigt hierhin
 storage/    Originale, Vorschaubilder, Sessions (wird auf dem Server angelegt, nie committet)
 config.php  Zugangsdaten (wird beim Deploy aus den GitHub-Secrets erzeugt, nie committet)
 ```
@@ -32,11 +34,13 @@ Tabellen musst du nicht anlegen, das macht die App beim ersten Aufruf selbst.
 
 **Hosting** → **SFTP & SSH**: dort stehen **Server** (z. B. `access-5012345678.webspace-host.com`) und **Benutzername**. Lege bei Bedarf einen eigenen SFTP-Benutzer mit Passwort an.
 
-### 3. Subdomain
+### 3. Domain oder Subdomain
 
-1. **Domains & SSL** → deine Domain → **Subdomain hinzufügen**, z. B. `fotos.deine-domain.de`.
-2. Bei der Subdomain **Ziel/Verwendung** → **Webspace** → Verzeichnis **`/foto-bibliothek/public`** (den Ordner legt der erste Deploy an; notfalls vorher per SFTP anlegen).
-3. **SSL-Zertifikat** für die Subdomain aktivieren. Die Seite leitet automatisch auf `https://` um.
+Entweder eine eigene Domain (z. B. `berlinbestiesforever.de`, im Webhosting-Paket meist inklusive) oder eine Subdomain einer vorhandenen Domain (z. B. `fotos.deine-domain.de`).
+
+1. **Domains & SSL** → Domain registrieren bzw. bei einer vorhandenen Domain **Subdomain hinzufügen**.
+2. Bei der (Sub-)Domain **Ziel/Verwendung** → **Webspace** → Verzeichnis **`/foto-bibliothek/public`** (den Ordner legt der erste Deploy an; notfalls vorher per SFTP anlegen).
+3. **SSL-Zertifikat** für die (Sub-)Domain aktivieren. Die Seite leitet automatisch auf `https://` um.
 4. Unter **Hosting** → **PHP-Version** mindestens **PHP 8.1** einstellen (8.3 empfohlen).
 
 ### 4. Secrets in GitHub eintragen
@@ -54,7 +58,7 @@ Im Repository: **Settings** → **Secrets and variables** → **Actions** → **
 | `DB_USER`       | Datenbank-Benutzer                       | `dbu1234567`                               |
 | `DB_PASSWORD`   | Datenbank-Passwort                       |                                            |
 
-Optional unter **Variables** (nicht Secrets): `SITE_TITLE`, der Titel oben links (Standard: „Fotos“).
+Optional unter **Variables** (nicht Secrets): `SITE_TITLE`, der Titel oben links (Standard: „Berlin Besties Forever“).
 
 `SFTP_PATH` darf nicht `/` sein, damit deine anderen Websites auf dem Webspace nie berührt werden. Der Deploy lädt nur `app/`, `public/` und `config.php` hoch und löscht nichts auf dem Server.
 
@@ -64,7 +68,7 @@ Jeder Push auf `main` startet den Deploy (**Actions** → „Deploy zu Ionos“)
 
 ### 6. Erster Aufruf
 
-1. `https://fotos.deine-domain.de` öffnen → du landest auf der **Einrichtung** und legst dein Admin-Konto an.
+1. `https://berlinbestiesforever.de` (bzw. deine Subdomain) öffnen → du landest auf der **Einrichtung** und legst dein Admin-Konto an.
 2. Oben auf **Freunde** → **Neuen Einladungslink erstellen** → Link an genau eine Person schicken. Jeder Link funktioniert einmal.
 3. Unter **Freunde** kannst du auch Passwörter zurücksetzen und Konten entfernen.
 

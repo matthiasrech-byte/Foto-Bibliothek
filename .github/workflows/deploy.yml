@@ -52,7 +52,7 @@ jobs:
               "db_dsn" => "mysql:host=" . getenv("DB_HOST") . ";dbname=" . getenv("DB_NAME") . ";charset=utf8mb4",
               "db_user" => getenv("DB_USER"),
               "db_pass" => getenv("DB_PASSWORD"),
-              "site_title" => getenv("SITE_TITLE") ?: "Fotos",
+              "site_title" => getenv("SITE_TITLE") ?: "Berlin Besties Forever",
             ];
             file_put_contents("config.php", "<?php\n// Automatisch beim Deploy erzeugt. Nicht bearbeiten.\n\$c = " . var_export($c, true) . ";\n\$c[\"storage_dir\"] = __DIR__ . \"/storage\";\nreturn \$c;\n");
           '

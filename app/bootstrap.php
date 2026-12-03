@@ -8,7 +8,7 @@ if (!is_file($configFile)) {
 }
 $CONFIG = require $configFile;
 $CONFIG += [
-    'site_title' => 'Fotos',
+    'site_title' => 'Berlin Besties Forever',
     'storage_dir' => dirname(__DIR__) . '/storage',
     'max_upload_mb' => 40,
 ];
