@@ -1,0 +1,76 @@
+name: Deploy zu Ionos
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SFTP_HOST: ${{ secrets.SFTP_HOST }}
+      SFTP_USER: ${{ secrets.SFTP_USER }}
+      LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+      SFTP_PATH: ${{ secrets.SFTP_PATH }}
+      DB_HOST: ${{ secrets.DB_HOST }}
+      DB_NAME: ${{ secrets.DB_NAME }}
+      DB_USER: ${{ secrets.DB_USER }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      SITE_TITLE: ${{ vars.SITE_TITLE }}
+    steps:
+      - name: Secrets prüfen
+        id: check
+        run: |
+          missing=""
+          for v in SFTP_HOST SFTP_USER LFTP_PASSWORD SFTP_PATH DB_HOST DB_NAME DB_USER DB_PASSWORD; do
+            [ -z "${!v}" ] && missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::Deploy übersprungen, es fehlen Secrets:$missing (siehe README)"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Schutz: niemals ins Wurzelverzeichnis des Webspace deployen (dort liegen andere Websites)
+          p="${SFTP_PATH%/}"
+          if [ -z "$p" ] || [ "$p" = "/" ] || [ "$p" = "." ]; then
+            echo "::error::SFTP_PATH darf nicht das Wurzelverzeichnis sein, z. B. /foto-bibliothek"
+            exit 1
+          fi
+          echo "path=$p" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.skip != '1'
+
+      - name: config.php aus Secrets erzeugen
+        if: steps.check.outputs.skip != '1'
+        run: |
+          php -r '
+            $c = [
+              "db_dsn" => "mysql:host=" . getenv("DB_HOST") . ";dbname=" . getenv("DB_NAME") . ";charset=utf8mb4",
+              "db_user" => getenv("DB_USER"),
+              "db_pass" => getenv("DB_PASSWORD"),
+              "site_title" => getenv("SITE_TITLE") ?: "Fotos",
+            ];
+            file_put_contents("config.php", "<?php\n// Automatisch beim Deploy erzeugt. Nicht bearbeiten.\n\$c = " . var_export($c, true) . ";\n\$c[\"storage_dir\"] = __DIR__ . \"/storage\";\nreturn \$c;\n");
+          '
+          php -l config.php
+
+      - name: Per SFTP hochladen
+        if: steps.check.outputs.skip != '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # Nur app/, public/, config.php und storage/.htaccess werden übertragen.
+          # Es wird nichts auf dem Server gelöscht (Fotos in storage/ bleiben unberührt).
+          lftp --env-password -u "$SFTP_USER" "sftp://$SFTP_HOST" <<LFTP
+          set sftp:auto-confirm yes
+          set net:max-retries 3
+          mkdir -p -f ${{ steps.check.outputs.path }}/storage
+          mirror -R --verbose app ${{ steps.check.outputs.path }}/app
+          mirror -R --verbose public ${{ steps.check.outputs.path }}/public
+          put config.php -o ${{ steps.check.outputs.path }}/config.php
+          put storage/.htaccess -o ${{ steps.check.outputs.path }}/storage/.htaccess
+          bye
+          LFTP
