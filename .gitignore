@@ -1,0 +1,9 @@
+# Zugangsdaten – niemals committen
+config.php
+
+# Hochgeladene Fotos – niemals committen
+storage/*
+!storage/.htaccess
+
+.DS_Store
+Thumbs.db
